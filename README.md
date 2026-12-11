@@ -1,69 +1,56 @@
-# Mariage Charlène & Guy — site d'invitation
+# Mariage Cyrille & Perreale — site d'invitation
 
-Site statique (HTML / CSS / JS, sans dépendance ni compilation) pour le mariage
-des 4 & 5 février 2027 à Melong.
+Site statique (HTML / CSS / JS, sans dépendance ni compilation).
+Samedi 23 janvier 2027, 14h très précises : mariage civil suivi du vin d'honneur
+au même endroit, à O'Jourdain (Logpom, après le Carrefour Market, Douala).
+Thème : Harmonie & Sobriété.
 
 ## Parcours
 
-1. **Accueil** : enveloppe à ouvrir (cachet de cire « C&G »).
-2. **Invitation** : collage façon scrapbook, avec la carte, la date, les photos et les accès aux pages.
-3. **Les Détails** (`#/details`) : compte à rebours, programme, dress code, guide cadeaux, infos pratiques, hôtels et FAQ.
-4. **Confirmer** (`#/rsvp`) : formulaire de présence avec le choix *une place / deux places*.
-5. **Love Story** (`#/histoire`) : enveloppe animée, citation et photos du couple.
-6. **Liste de mariage** (`#/cadeaux`).
-
-Chaque page a sa propre adresse : on peut par exemple envoyer directement
-`https://…/#/rsvp` aux invités.
+1. **Accueil** : enveloppe à ouvrir (cachet « C&P »).
+2. **Invitation** : collage avec la carte, la date, le thème et des accès aux pages.
+3. **Les Détails** (`#/details`) : compte à rebours, programme, lieu avec carte, dress code, guide cadeaux et FAQ.
+4. **Confirmer** (`#/rsvp`) : présence, *une place / deux places*, régime alimentaire, petit mot.
+5. **Love Story** (`#/histoire`) : enveloppe animée, citation et histoire du couple, puis photos dès qu'elles sont ajoutées.
+6. **Album photo** (`#/photos`) : lien de dépôt des photos des invités.
 
 ## Structure
 
 ```
-index.html                  structure des pages
-css/style.css               mise en forme (palette pêche / sauge)
-js/config.js                TOUT le contenu modifiable (textes, programme, contacts…)
-js/main.js                  logique (navigation, animations, RSVP…)
-assets/images/galerie/      photos du couple
-assets/images/cadeaux/      images de la liste de mariage
-assets/images/og-image.jpg  aperçu affiché quand le lien est partagé (WhatsApp…)
+index.html                    structure des pages
+css/style.css                 mise en forme (olive, abricot, pêche, blush)
+js/config.js                  TOUT le contenu modifiable
+js/main.js                    logique (navigation, animations, RSVP…)
+assets/images/og-image.jpg    aperçu du lien partagé (WhatsApp…)
 outils/google-apps-script.gs  (facultatif) réception des RSVP dans Google Sheets
 ```
 
-## Modifier le contenu
+## À compléter dans `js/config.js`
 
-Tout se fait dans **`js/config.js`** : numéros WhatsApp, programme, horaires,
-lieux (coordonnées GPS des boutons « S'y rendre »), dress code, hôtels, FAQ,
-photos, cadeaux, etc.
+- **`contact.whatsapp`** : le numéro qui reçoit les confirmations, au format `2376XXXXXXXX`.
+  Tant qu'il est vide, WhatsApp demande à l'invité de choisir lui-même le destinataire.
+- **`rsvpDateLimite` et `rsvpDateLimiteTexte`** : date limite de réponse. Si elles sont vides, le site affiche « dès que possible ».
+- **`lieu.lienMaps`** : le lien Google Maps exact d'O'Jourdain, quand vous l'aurez.
+- **`photos`** (fin décembre) : déposez les photos dans `assets/images/`, puis indiquez leurs chemins :
+  - `collage` : 3 photos pour les polaroïds de l'invitation (la 2ᵉ remplace la carte « Thème ») ;
+  - `couverture` : l'en-tête de « Les Détails » ;
+  - `enveloppe` : la photo qui sort de l'enveloppe de la Love Story ;
+  - `galerie` : les photos de la Love Story.
+- **`lienPhotos`** : le lien du dossier Google Drive partagé pour les photos des invités.
+  Réglez-le sur « Tous les utilisateurs disposant du lien → Éditeur » pour que les invités puissent y déposer leurs photos.
 
-## Réception des confirmations (RSVP)
+## Réception des confirmations
 
-- **Par défaut (WhatsApp)** : quand l'invité valide, WhatsApp s'ouvre avec un
-  message déjà rédigé pour le numéro `contact.whatsapp`. Il n'a plus qu'à
-  appuyer sur « Envoyer ».
+- **Par défaut** : WhatsApp s'ouvre avec la réponse déjà rédigée.
 - **Option Google Sheets** : suivez les instructions en tête de
-  `outils/google-apps-script.gs`, puis collez l'URL du script dans
-  `rsvp.endpoint`. Les réponses arrivent alors dans un tableau, et WhatsApp
-  reste proposé en complément.
+  `outils/google-apps-script.gs`, puis collez l'URL du script dans `rsvp.endpoint`.
 
-## Musique (facultatif)
+## Tester et mettre en ligne
 
-Déposez un fichier, par exemple `assets/audio/musique.mp3`, puis renseignez
-`musique: "assets/audio/musique.mp3"` dans `config.js`. La musique démarre à
-l'ouverture de l'enveloppe et un bouton permet de la couper.
+Ouvrez `index.html` dans un navigateur. Pour mettre le site en ligne, déposez tout
+le dossier chez un hébergeur statique (Netlify, Vercel, GitHub Pages…), puis
+remplacez `VOTRE-DOMAINE` dans les balises `og:url` et `og:image` de
+`index.html` par l'adresse réelle. Sans cela, il n'y aura pas d'aperçu dans WhatsApp.
 
-## Tester en local
-
-Ouvrez simplement `index.html` dans un navigateur, ou lancez un petit serveur :
-
-```
-npx serve .
-# ou
-python -m http.server 8000
-```
-
-## Mise en ligne
-
-Déposez tout le dossier chez n'importe quel hébergeur statique : Netlify, Vercel,
-GitHub Pages, OVH, Hostinger, etc.
-Si le domaine change, mettez à jour les balises `og:url` et `og:image` dans
-`index.html`. Elles doivent contenir des adresses complètes pour que l'aperçu
-WhatsApp fonctionne.
+Les fichiers `couleurs du site.jpeg` et `dresscode.jpeg` sont des références de
+travail. Ils ne sont pas utilisés par le site et n'ont pas besoin d'être mis en ligne.

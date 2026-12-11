@@ -1,5 +1,5 @@
 /* =====================================================================
-   Mariage Charlène & Guy — Logique du site
+   Mariage Cyrille & Perreale — Logique du site
    Les données viennent de js/config.js (window.MARIAGE).
    ===================================================================== */
 (() => {
@@ -18,17 +18,16 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   // Typographie française : espace insécable avant ? ! : ; » et après «
-  const fr = (s) => String(s ?? "").replace(/ ([?!:;»])/g, " $1").replace(/« /g, "« ");
+  const fr = (s) => String(s ?? "").replace(/ ([?!:;»])/g, "\u202F$1").replace(/« /g, "«\u202F");
   const esc = (s) =>
     fr(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const icon = (id, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const couple = `${C.couple.mariee} & ${C.couple.marie}`;
-  const waLink = (num, text) => `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
-  const mapsLink = (lat, lng) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-  const fcfa = (n) => `${Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
-  const heureCourte = (h) => h.replace(":00", "h").replace(":", "h");
-  const jourCourt = (jour) => jour.split(" ").slice(0, 2).join(" ").replace(/^(\w{3})\w*/, "$1.").toLowerCase();
+  const couple = `${C.couple.marie} & ${C.couple.mariee}`;
+  // Sans numéro configuré, WhatsApp laisse l'invité choisir le destinataire.
+  const waLink = (text) => `https://wa.me/${C.contact.whatsapp || ""}?text=${encodeURIComponent(text)}`;
+  const heureCourte = (h) => (h ? h.replace(":00", "h").replace(":", "h") : "");
+  const photos = C.photos || {};
 
   let toastTimer;
   function toast(message) {
@@ -60,13 +59,11 @@
             (ev) => `
           <article class="event reveal">
             ${icon(ev.icone, "event__icon")}
-            <p class="event__time">${esc(heureCourte(ev.heure))}</p>
+            <p class="event__time${ev.heure ? "" : " event__time--text"}">${esc(ev.heure ? heureCourte(ev.heure) : ev.heureTexte || "")}</p>
+            ${ev.precision ? `<p class="event__precision smallcaps">${esc(ev.precision)}</p>` : ""}
             <h3 class="event__title">${esc(ev.titre)}</h3>
-            <p class="event__place">${esc(ev.lieu)}</p>
+            <p class="event__place">${esc(C.lieu.nom)}</p>
             <p class="event__desc">${esc(ev.description)}</p>
-            ${ev.repere ? `<p class="event__repere">${esc(ev.repere)}</p>` : ""}
-            ${ev.tenue ? `<p class="event__tenue">Tenue : ${esc(ev.tenue)}</p>` : ""}
-            <div><a class="event__map" href="${mapsLink(ev.lat, ev.lng)}" target="_blank" rel="noopener">${icon("ic-pin")}S'y rendre</a></div>
           </article>`
           )
           .join("")}
@@ -75,8 +72,20 @@
       .join("");
   }
 
+  function renderLieu() {
+    const l = C.lieu;
+    $("#venue-name").textContent = l.nom;
+    $("#venue-addr").textContent = fr(l.adresse);
+    $("#venue-link").href = l.lienMaps;
+    $("#venue-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(l.rechercheCarte || `${l.nom} ${l.adresse}`)}&z=16&output=embed`;
+    const note = $("#venue-note");
+    note.textContent = fr(l.noteCarte || "");
+    note.hidden = !l.noteCarte;
+  }
+
   function renderDressCode() {
     const d = C.dressCode;
+    $("#dress-kicker").textContent = d.titre || "";
     $("#dress-intro").textContent = fr(d.intro);
     $("#swatches").innerHTML = d.couleurs
       .map(
@@ -88,42 +97,6 @@
       )
       .join("");
     $("#dress-tips").innerHTML = d.conseils.map((t) => `<li>${esc(t)}</li>`).join("");
-  }
-
-  function renderInfos() {
-    $("#routes").innerHTML = C.acces
-      .map(
-        (r) => `
-        <li>
-          <strong>${esc(r.depuis)}</strong>
-          <span class="route__time">${esc(r.duree)}</span>
-          <p>${esc(r.detail)}</p>
-        </li>`
-      )
-      .join("");
-
-    $("#meteo").textContent = fr(C.meteo);
-
-    $("#hotels").innerHTML = C.hotels
-      .map((h) => {
-        const msg = `Bonjour, je suis invité(e) au mariage de ${couple} (${C.datesTexte}) et je souhaite réserver une chambre : ${h.nom}.`;
-        return `
-        <article class="hotel reveal">
-          <p class="hotel__cat smallcaps">${esc(h.categorie)}</p>
-          <h4 class="hotel__name">${esc(h.nom)}</h4>
-          <p class="hotel__meta"><span>${esc(h.distance)}</span><span>${esc(h.prix)}</span></p>
-          <p class="hotel__note">${esc(h.note)}</p>
-          <div class="hotel__actions">
-            <a href="${waLink(C.contact.hebergement, msg)}" target="_blank" rel="noopener">${icon("ic-chat")}Réserver</a>
-            <a href="${mapsLink(h.lat, h.lng)}" target="_blank" rel="noopener">${icon("ic-pin")}Itinéraire</a>
-          </div>
-        </article>`;
-      })
-      .join("");
-
-    $("#hotels-note").innerHTML = `Les réservations sont coordonnées par notre comité d'accueil : <a href="tel:+${esc(
-      C.contact.hebergement
-    )}">${esc(C.contact.hebergementAffiche)}</a> (WhatsApp).`;
   }
 
   function renderFaq() {
@@ -147,66 +120,72 @@
       box.hidden = false;
     }
 
-    $("#chapters").innerHTML = C.galerie
-      .map(
-        (g, i) => `
-        <li class="chapter reveal">
-          <button class="chapter__photo" type="button" data-photo="${i}" aria-label="Agrandir la photo : ${esc(g.titre)}">
-            <img src="${esc(g.src)}" alt="${esc(g.legende)}" loading="lazy" decoding="async" style="object-position:${esc(g.position || "50% 20%")}" />
-          </button>
-          <div>
-            <p class="chapter__label smallcaps">${esc(g.etiquette)}</p>
-            <h3 class="chapter__title script">${esc(g.titre)}</h3>
-            <p class="chapter__caption">${esc(g.legende)}</p>
-          </div>
-        </li>`
-      )
-      .join("");
+    if (photos.enveloppe) {
+      const img = $("#story-env-img");
+      img.src = photos.enveloppe;
+      img.hidden = false;
+      $(".story-env__ph").hidden = true;
+    }
+
+    const galerie = Array.isArray(photos.galerie) ? photos.galerie : [];
+    if (galerie.length) {
+      $("#chapters").innerHTML = galerie
+        .map(
+          (g, i) => `
+          <li class="chapter reveal">
+            <button class="chapter__photo" type="button" data-photo="${i}" aria-label="Agrandir la photo${g.titre ? ` : ${esc(g.titre)}` : ""}">
+              <img src="${esc(g.src)}" alt="${esc(g.legende || g.titre || "")}" loading="lazy" decoding="async" />
+            </button>
+            <div>
+              ${g.titre ? `<h3 class="chapter__title script">${esc(g.titre)}</h3>` : ""}
+              ${g.legende ? `<p class="chapter__caption">${esc(g.legende)}</p>` : ""}
+            </div>
+          </li>`
+        )
+        .join("");
+      $("#gallery-block").hidden = false;
+    }
   }
 
-  function renderGifts() {
-    $("#gifts").innerHTML = C.cadeaux
-      .map((g) => {
-        const msg = `Bonjour ${couple} 🎁 Je souhaite participer au cadeau « ${g.titre} » de votre liste de mariage. Comment puis-je procéder ?`;
-        return `
-        <article class="gift reveal">
-          <img class="gift__img" src="${esc(g.image)}" alt="" loading="lazy" decoding="async" />
-          <div class="gift__body">
-            <h3 class="gift__title">${esc(g.titre)}</h3>
-            <p class="gift__desc">${esc(g.description)}</p>
-            <div class="gift__foot">
-              ${g.valeur ? `<span class="gift__value">≈ ${fcfa(g.valeur)}</span>` : "<span></span>"}
-              <a class="gift__cta" href="${waLink(C.contact.whatsapp, msg)}" target="_blank" rel="noopener">${icon("ic-gift")}Offrir</a>
-            </div>
-          </div>
-        </article>`;
-      })
-      .join("");
+  function renderPhotos() {
+    // Polaroïds du collage
+    (photos.collage || []).forEach((src, i) => {
+      const slot = $(`[data-photo-slot="${i}"]`);
+      if (!slot || !src) return;
+      const ph = $(".polaroid__ph", slot);
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = `Photo de ${couple}`;
+      img.decoding = "async";
+      ph.replaceWith(img);
+      slot.classList.add("has-photo");
+    });
 
-    $("#gift-other-btn").href = waLink(
-      C.contact.whatsapp,
-      `Bonjour ${couple} 🎁 J'aimerais vous faire un cadeau pour votre mariage. Comment puis-je participer ?`
-    );
+    // En-tête des détails
+    if (photos.couverture) {
+      const hero = $("#hero-img");
+      hero.src = photos.couverture;
+      hero.hidden = false;
+      $(".page-hero").classList.add("has-photo");
+    }
+
+    // Lien de dépôt des photos des invités
+    if (C.lienPhotos) {
+      const a = $("#upload-link");
+      a.href = C.lienPhotos;
+      a.hidden = false;
+      $("#upload-soon").hidden = true;
+    }
+  }
+
+  function renderContacts() {
+    $("#gift-contact").href = waLink(`Bonjour ${couple} 🎁 J'aimerais vous faire un cadeau pour votre mariage. Comment puis-je procéder ?`);
   }
 
   function renderRsvpOptions() {
-    $$("[data-deadline]").forEach((el) => (el.textContent = C.rsvpDateLimiteTexte));
-
-    $("#events-checks").innerHTML = C.programme
-      .map(
-        (ev) => `
-        <label class="check">
-          <input type="checkbox" name="evenements" value="${esc(ev.id)}" checked />
-          <span class="check__box">${icon("ic-check")}</span>
-          <span class="check__text">${esc(ev.titre)}<small>${esc(ev.jour.replace(/ 2027$/, ""))} · ${esc(heureCourte(ev.heure))}</small></span>
-        </label>`
-      )
-      .join("");
-
-    $("#f-hotel").innerHTML =
-      `<option value="Peu importe">Peu importe / à conseiller</option>` +
-      C.hotels.map((h) => `<option value="${esc(h.nom)}">${esc(h.nom)} (${esc(h.distance)})</option>`).join("");
-    $("#f-nuits").innerHTML = C.nuits.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    $("#rsvp-deadline").textContent = C.rsvpDateLimiteTexte
+      ? `Votre présence avant le ${C.rsvpDateLimiteTexte}`
+      : "Votre présence dès que possible";
 
     $("#rsvp-how").textContent = fr(
       C.rsvp.endpoint
@@ -214,7 +193,7 @@
         : "Votre réponse s'ouvrira dans WhatsApp, déjà rédigée : il vous suffira d'appuyer sur « Envoyer »."
     );
 
-    if (Date.now() > new Date(C.rsvpDateLimite).getTime()) {
+    if (C.rsvpDateLimite && Date.now() > new Date(C.rsvpDateLimite).getTime()) {
       const late = $("#rsvp-late");
       late.textContent = fr(
         `La date limite de confirmation (${C.rsvpDateLimiteTexte}) est passée. Vous pouvez tout de même nous répondre : nous ferons notre possible !`
@@ -248,9 +227,9 @@
   function tick() {
     const diff = target - Date.now();
     if (diff <= 0) {
-      const afterWedding = diff < -2 * 24 * 3600 * 1000;
+      const after = diff < -24 * 3600 * 1000;
       $$("[data-countdown]").forEach((el) => {
-        el.innerHTML = `<p class="countdown__done">${afterWedding ? "Merci d'avoir célébré avec nous !" : "C'est le grand jour !"}</p>`;
+        el.innerHTML = `<p class="countdown__done">${after ? "Merci d'avoir célébré avec nous !" : "C'est le grand jour !"}</p>`;
       });
       return false;
     }
@@ -270,10 +249,8 @@
         if (!tick()) clearInterval(id);
       }, 1000);
     }
-    $$("[data-countdown]").forEach((el) => {
-      const j = Math.max(0, Math.ceil((target - Date.now()) / 86400000));
-      el.setAttribute("aria-label", `Plus que ${j} jours avant le mariage`);
-    });
+    const j = Math.max(0, Math.ceil((target - Date.now()) / 86400000));
+    $$("[data-countdown]").forEach((el) => el.setAttribute("aria-label", `Plus que ${j} jours avant le mariage`));
   }
 
   /* ---------------------------------------------------------------
@@ -294,23 +271,24 @@
       return out.join("\r\n");
     };
     const now = utc(new Date());
-    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mariage Charlene et Guy//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
-    C.programme.forEach((ev) => {
-      const start = new Date(`${ev.date}T${ev.heure}:00+01:00`);
-      const end = new Date(start.getTime() + (ev.duree || 120) * 60000);
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${ev.id}-${ev.date}@mariage-charlene-guy`,
-        `DTSTAMP:${now}`,
-        `DTSTART:${utc(start)}`,
-        `DTEND:${utc(end)}`,
-        `SUMMARY:${txt(`${ev.titre} · Mariage ${couple}`)}`,
-        `LOCATION:${txt(`${ev.lieu}, ${ev.adresse}`)}`,
-        `DESCRIPTION:${txt(`${ev.description}\n${mapsLink(ev.lat, ev.lng)}`)}`,
-        `GEO:${ev.lat};${ev.lng}`,
-        "END:VEVENT"
-      );
-    });
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Mariage Cyrille et Perreale//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH"];
+    C.programme
+      .filter((ev) => ev.date && ev.heure)
+      .forEach((ev) => {
+        const start = new Date(`${ev.date}T${ev.heure}:00+01:00`);
+        const end = new Date(start.getTime() + (ev.duree || 120) * 60000);
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${ev.id}-${ev.date}@mariage-cyrille-perreale`,
+          `DTSTAMP:${now}`,
+          `DTSTART:${utc(start)}`,
+          `DTEND:${utc(end)}`,
+          `SUMMARY:${txt(`Mariage de ${couple}`)}`,
+          `LOCATION:${txt(`${C.lieu.nom}, ${C.lieu.adresse}`)}`,
+          `DESCRIPTION:${txt(`${ev.titre} à ${heureCourte(ev.heure)} précises, suivi du vin d'honneur sur place.\n${C.lieu.lienMaps}`)}`,
+          "END:VEVENT"
+        );
+      });
     lines.push("END:VCALENDAR");
     return lines.map(fold).join("\r\n");
   }
@@ -320,12 +298,12 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "mariage-charlene-guy.ics";
+    a.download = "mariage-cyrille-perreale.ics";
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast("Le programme a été ajouté à vos téléchargements 📅");
+    toast("Le rendez-vous a été ajouté à vos téléchargements 📅");
   }
 
   /* ---------------------------------------------------------------
@@ -417,7 +395,7 @@
      Navigation (#/details, #/rsvp, …)
      --------------------------------------------------------------- */
   const views = new Map($$(".view").map((v) => [v.dataset.view, v]));
-  const ROUTES = { "": "accueil", invitation: "invitation", details: "details", rsvp: "rsvp", histoire: "histoire", cadeaux: "cadeaux" };
+  const ROUTES = { "": "accueil", invitation: "invitation", details: "details", rsvp: "rsvp", histoire: "histoire", photos: "photos" };
   const baseTitle = document.title;
   let current = null;
 
@@ -465,8 +443,7 @@
 
   window.addEventListener("hashchange", () => show(parseHash()));
 
-  /* Barre du haut : visible après un peu de défilement sur les pages intérieures */
-  const INNER = new Set(["details", "rsvp", "histoire", "cadeaux"]);
+  const INNER = new Set(["details", "rsvp", "histoire", "photos"]);
   function updateTopbar() {
     document.body.classList.toggle("show-topbar", INNER.has(current) && window.scrollY > 140);
   }
@@ -476,7 +453,7 @@
      Formulaire RSVP
      --------------------------------------------------------------- */
   const form = $("#rsvp-form");
-  const STORE_KEY = "cg-mariage-rsvp";
+  const STORE_KEY = "cp-mariage-rsvp";
   const done = $("#rsvp-done");
 
   const radioValue = (name) => (form.querySelector(`input[name="${name}"]:checked`) || {}).value || "";
@@ -485,8 +462,8 @@
     const yes = radioValue("presence") === "oui";
     $("#if-yes").hidden = !yes;
     $("#field-accomp").hidden = !(yes && radioValue("places") === "2");
-    $("#heb-group").hidden = !(yes && $("#f-heb").checked);
   }
+
   function clearError(e) {
     const field = e.target.closest(".field");
     if (field) field.classList.remove("is-invalid");
@@ -501,17 +478,12 @@
   function collect() {
     const presence = radioValue("presence");
     const yes = presence === "oui";
-    const evIds = yes ? $$('input[name="evenements"]:checked', form).map((i) => i.value) : [];
     return {
       nom: $("#f-nom").value.trim(),
       telephone: $("#f-tel").value.trim(),
       presence,
       places: yes ? radioValue("places") : "0",
       accompagnant: yes && radioValue("places") === "2" ? $("#f-accomp").value.trim() : "",
-      evenements: evIds,
-      hebergement: yes && $("#f-heb").checked,
-      hotel: yes && $("#f-heb").checked ? $("#f-hotel").value : "",
-      nuits: yes && $("#f-heb").checked ? $("#f-nuits").value : "",
       regime: yes ? $("#f-regime").value.trim() : "",
       message: $("#f-message").value.trim(),
     };
@@ -527,23 +499,16 @@
     if (d.telephone.replace(/\D/g, "").length < 8) mark($("#f-tel"), "un numéro de téléphone valide");
     if (!d.presence) mark($('input[name="presence"]', form), "si vous serez présent(e)");
     if (d.presence === "oui" && !["1", "2"].includes(d.places)) mark($('input[name="places"]', form), "le nombre de places");
-    if (d.presence === "oui" && !d.evenements.length) mark($('input[name="evenements"]', form), "au moins un moment de la fête");
     return errors;
   }
 
-  const eventLabel = (id) => {
-    const ev = C.programme.find((e) => e.id === id);
-    return ev ? `${ev.titre} (${jourCourt(ev.jour)} ${heureCourte(ev.heure)})` : id;
-  };
   const placesLabel = (p) => (p === "2" ? "Deux places" : "Une place");
 
   function buildMessage(d) {
-    const lines = [`💌 RSVP – Mariage ${couple}`, "", `Nom : ${d.nom}`, `Téléphone : ${d.telephone}`];
+    const lines = [`💌 RSVP – Mariage ${couple} (${C.datesTexte})`, "", `Nom : ${d.nom}`, `Téléphone : ${d.telephone}`];
     if (d.presence === "oui") {
       lines.push(`Présence : ✅ Oui – ${placesLabel(d.places)}`);
       if (d.accompagnant) lines.push(`Accompagné(e) de : ${d.accompagnant}`);
-      lines.push(`Je serai présent(e) à : ${d.evenements.map(eventLabel).join(", ")}`);
-      if (d.hebergement) lines.push(`Hébergement souhaité : ${d.hotel} – ${d.nuits}`);
       if (d.regime) lines.push(`Régime / allergies : ${d.regime}`);
     } else {
       lines.push("Présence : ❌ Je ne pourrai malheureusement pas être là");
@@ -558,8 +523,7 @@
       ["Présence", d.presence === "oui" ? `Oui · ${placesLabel(d.places)}` : "Non"],
     ];
     if (d.accompagnant) rows.push(["Avec", d.accompagnant]);
-    if (d.presence === "oui") rows.push(["Moments", d.evenements.map((id) => eventLabel(id)).join(", ")]);
-    if (d.hebergement) rows.push(["Hébergement", `${d.hotel} – ${d.nuits}`]);
+    if (d.regime) rows.push(["Régime", d.regime]);
     return rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
   }
 
@@ -569,12 +533,6 @@
     $$('input[name="presence"]', form).forEach((i) => (i.checked = i.value === d.presence));
     $$('input[name="places"]', form).forEach((i) => (i.checked = i.value === d.places));
     $("#f-accomp").value = d.accompagnant || "";
-    if (Array.isArray(d.evenements) && d.presence === "oui") {
-      $$('input[name="evenements"]', form).forEach((i) => (i.checked = d.evenements.includes(i.value)));
-    }
-    $("#f-heb").checked = !!d.hebergement;
-    if (d.hotel) $("#f-hotel").value = d.hotel;
-    if (d.nuits) $("#f-nuits").value = d.nuits;
     $("#f-regime").value = d.regime || "";
     $("#f-message").value = d.message || "";
     syncConditional();
@@ -620,7 +578,7 @@
     const firstName = d.nom.split(/\s+/)[0];
     $("#rsvp-done-title").textContent = fr(d.presence === "oui" ? `Merci ${firstName} !` : `Merci ${firstName}`);
 
-    let text;
+    let text = "";
     if (failed) {
       text = "L'envoi automatique n'a pas abouti. Pas d'inquiétude : envoyez simplement votre réponse aux mariés sur WhatsApp grâce au bouton ci-dessous.";
     } else if (viaWhatsApp) {
@@ -658,7 +616,7 @@
     }
     errBox.hidden = true;
 
-    const wa = waLink(C.contact.whatsapp, buildMessage(d));
+    const wa = waLink(buildMessage(d));
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({ data: d, date: new Date().toISOString() }));
     } catch {
@@ -684,8 +642,6 @@
         presence: d.presence,
         places: d.places,
         accompagnant: d.accompagnant,
-        evenements: d.evenements.map(eventLabel).join(" | "),
-        hebergement: d.hebergement ? `${d.hotel} – ${d.nuits}` : "",
         regime: d.regime,
         message: d.message,
       });
@@ -703,18 +659,19 @@
      Visionneuse photo
      --------------------------------------------------------------- */
   const lb = $("#lightbox");
+  const galerie = Array.isArray(photos.galerie) ? photos.galerie : [];
   let lbIndex = 0;
 
   function lbShow(i) {
-    const n = C.galerie.length;
+    const n = galerie.length;
+    if (!n) return;
     lbIndex = (i + n) % n;
-    const g = C.galerie[lbIndex];
+    const g = galerie[lbIndex];
     const img = $("#lb-img");
     img.src = g.src;
-    img.alt = g.legende;
-    $("#lb-label").textContent = g.etiquette;
-    $("#lb-title").textContent = g.titre;
-    $("#lb-caption").textContent = fr(g.legende);
+    img.alt = g.legende || g.titre || "";
+    $("#lb-title").textContent = g.titre || "";
+    $("#lb-caption").textContent = fr(g.legende || "");
   }
 
   function lbOpen(i) {
@@ -759,11 +716,12 @@
      Initialisation
      --------------------------------------------------------------- */
   renderProgramme();
+  renderLieu();
   renderDressCode();
-  renderInfos();
   renderFaq();
   renderStory();
-  renderGifts();
+  renderPhotos();
+  renderContacts();
   renderRsvpOptions();
 
   $$(".collage .piece").forEach((p, i) => p.style.setProperty("--i", i));

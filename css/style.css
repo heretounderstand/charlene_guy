@@ -1,20 +1,20 @@
 /* =====================================================================
-   Mariage Charlène & Guy — Feuille de style
-   Palette : ivoire, blush, pêche, abricot & sauge
+   Mariage Cyrille & Perreale — Feuille de style
+   Thème « Harmonie & Sobriété » : olive, abricot, pêche, blush & blanc cassé
    ===================================================================== */
 
 :root {
-  --ivory: #FBF4EE;
+  --ivory: #FBF6F1;
   --paper: #FFFBF7;
-  --cream: #F8EAE1;
-  --blush: #F6D6C3;
-  --peach: #F2BEA0;
-  --apricot: #F09A6F;
-  --apricot-deep: #E5865A;
+  --cream: #F1F0EE;
+  --blush: #FFE8DA;
+  --peach: #FECFB1;
+  --apricot: #FFB284;
+  --apricot-deep: #F29462;
   --terra: #B8653F;
   --terra-dark: #8F4A2B;
-  --sage: #9AA584;
-  --sage-deep: #6E7B5A;
+  --sage: #8D9270;
+  --sage-deep: #5A603E;
   --ink: #4A3B33;
   --muted: #7A665A;
   --line: #EBD9CC;
@@ -111,7 +111,7 @@ h1, h2, h3 { font-weight: 400; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; padding: 12px 26px;
   border: 1px solid transparent; border-radius: 999px;
-  background: linear-gradient(180deg, #F3A77F 0%, var(--apricot-deep) 100%);
+  background: linear-gradient(180deg, #FFBE96 0%, var(--apricot-deep) 100%);
   color: #3A2A22;
   font-family: var(--font-sans); font-size: .82rem; font-weight: 500;
   letter-spacing: .14em; text-transform: uppercase; text-decoration: none;
@@ -364,10 +364,7 @@ a.piece:focus-visible { outline-offset: 6px; }
   box-shadow: var(--shadow);
 }
 .piece--date img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
-.piece--date::before {
-  content: ""; position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(180deg, rgba(46, 36, 32, .55) 0%, rgba(46, 36, 32, .72) 100%);
-}
+.piece--date { background: radial-gradient(120% 90% at 30% 10%, #737A52 0%, var(--sage-deep) 55%, #474C30 100%); }
 .piece--date::after {
   content: ""; position: absolute; inset: 8px; z-index: 2; border: 1px solid rgba(255, 240, 230, .55); border-radius: 3px;
 }
@@ -499,7 +496,8 @@ a.piece:focus-visible { outline-offset: 6px; }
   min-height: 250px; padding: 24px 20px 34px; overflow: hidden; color: #FFF4EC; text-align: center;
 }
 .page-hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.page-hero::before {
+.page-hero { background: radial-gradient(120% 100% at 50% 0%, #737A52 0%, var(--sage-deep) 60%, #474C30 100%); }
+.page-hero.has-photo::before {
   content: ""; position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(180deg, rgba(46, 36, 32, .45) 0%, rgba(46, 36, 32, .7) 100%);
 }
@@ -578,43 +576,6 @@ a.piece:focus-visible { outline-offset: 6px; }
   font-size: .92rem; line-height: 1.55;
 }
 .frame-oval p { margin: 0; }
-
-/* ---------- Infos pratiques ---------- */
-.info-card {
-  margin: 0 0 14px; padding: 20px; text-align: left;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
-}
-.info-card p { margin: 0; color: var(--muted); font-size: .95rem; }
-.info-card__title {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
-  font-family: var(--font-serif); font-size: 1.3rem; font-weight: 600; color: var(--ink);
-}
-.info-card__title .icon { color: var(--terra); }
-
-.routes { list-style: none; margin: 0; padding: 0; }
-.routes li { padding: 10px 0; border-top: 1px solid var(--line); }
-.routes li:first-child { border-top: 0; padding-top: 0; }
-.routes strong { font-weight: 500; }
-.routes .route__time { display: block; color: var(--terra-dark); font-size: .86rem; }
-.routes p { margin: 2px 0 0; font-size: .9rem; color: var(--muted); }
-
-.subhead {
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  margin: 34px 0 14px; font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600;
-}
-.subhead .icon { color: var(--terra); }
-
-.hotels { display: grid; gap: 14px; }
-.hotel {
-  padding: 18px 18px 16px; text-align: left;
-  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
-}
-.hotel__cat { margin: 0; color: var(--sage-deep); font-size: .66rem; }
-.hotel__name { margin: 4px 0 6px; font-family: var(--font-serif); font-size: 1.35rem; font-weight: 600; line-height: 1.2; }
-.hotel__meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 8px; font-size: .82rem; color: var(--terra-dark); }
-.hotel__note { margin: 0; font-size: .9rem; color: var(--muted); }
-.hotel__actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
-.hotel__actions a { display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 500; text-underline-offset: 4px; }
 
 /* ---------- FAQ ---------- */
 .faq { text-align: left; border-top: 1px solid var(--line); }
@@ -815,46 +776,6 @@ input:focus, select:focus, textarea:focus {
 .chapter__caption { margin: 0 auto; max-width: 24em; font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: #E9D9CE; }
 
 /* =====================================================================
-   LISTE DE MARIAGE
-   ===================================================================== */
-.pills {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; margin: 20px 0 34px; padding: 0;
-}
-.pills li {
-  padding: 6px 14px; border-radius: 999px; background: var(--paper); border: 1px solid var(--line);
-  font-size: .74rem; letter-spacing: .08em; color: var(--sage-deep);
-}
-
-.gifts { display: grid; gap: 14px; }
-.gift {
-  display: grid; grid-template-columns: 112px 1fr; gap: 14px; align-items: start;
-  padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
-  text-align: left;
-}
-.gift__img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--cream); }
-.gift__body { display: flex; flex-direction: column; min-width: 0; height: 100%; }
-.gift__title { margin: 0; font-family: var(--font-serif); font-size: 1.14rem; font-weight: 600; line-height: 1.25; }
-.gift__desc {
-  margin: 4px 0 0; font-size: .84rem; color: var(--muted); line-height: 1.45;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.gift__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; }
-.gift__value { font-size: .8rem; color: var(--sage-deep); font-weight: 500; }
-.gift__cta {
-  display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
-  background: var(--blush); color: var(--terra-dark); text-decoration: none; font-size: .76rem; font-weight: 500;
-  transition: background .2s;
-}
-.gift__cta:hover { background: var(--peach); }
-
-.gift-other {
-  margin: 40px auto 0; max-width: 520px; padding: 28px 22px; text-align: center;
-  background: linear-gradient(180deg, #FCEDE3, #F9E2D4); border-radius: 24px;
-}
-.gift-other h2 { margin: 0; font-size: 2.4rem; }
-.gift-other p { margin: 6px 0 18px; color: var(--muted); }
-
-/* =====================================================================
    Visionneuse, musique, toast
    ===================================================================== */
 .lightbox {
@@ -910,16 +831,9 @@ input:focus, select:focus, textarea:focus {
 @media (min-width: 560px) {
   .collage { gap: 16px; }
   .invite__text { font-size: .58rem; }
-  .gift { grid-template-columns: 140px 1fr; }
 }
 
 @media (min-width: 720px) {
-  .hotels { grid-template-columns: 1fr 1fr; }
-  .gifts { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-  .gift { grid-template-columns: 1fr; padding: 0; overflow: hidden; }
-  .gift__img { aspect-ratio: 4 / 3; border-radius: 0; }
-  .gift__body { padding: 4px 18px 18px; }
-  .gift__desc { -webkit-line-clamp: 4; }
   .chapter { grid-template-columns: 1fr 1fr; text-align: left; gap: 30px; }
   .chapter:nth-child(even) .chapter__photo { order: 2; }
   .chapter__caption { margin: 0; }
@@ -946,4 +860,85 @@ input:focus, select:focus, textarea:focus {
     transition-duration: .01ms !important; transition-delay: 0s !important;
   }
   .js .reveal { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   Ajouts Cyrille & Perreale : emplacements photo, lieu, album
+   ===================================================================== */
+
+/* Polaroïds sans photo : illustration florale en attendant */
+.polaroid__ph {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5;
+  background: radial-gradient(110% 90% at 50% 20%, #FFFFFF 0%, var(--blush) 55%, var(--peach) 100%);
+  overflow: hidden;
+}
+.polaroid__ph svg { width: 78%; height: 78%; transform: rotate(-90deg); opacity: .95; }
+.polaroid--b .polaroid__ph { aspect-ratio: 1; }
+.polaroid__ph--theme {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px;
+  background: radial-gradient(120% 100% at 50% 0%, #F7F5F1 0%, var(--cream) 60%, #E7E3DC 100%);
+  text-align: center;
+}
+.polaroid__ph--theme .smallcaps { font-size: .56rem; color: var(--sage-deep); }
+.polaroid__ph--theme .script { font-size: clamp(1.5rem, 6.6vw, 2rem); color: var(--sage-deep); line-height: 1.05; }
+.polaroid.has-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; }
+.polaroid--b.has-photo img { aspect-ratio: 1; }
+
+/* Date */
+.piece--date .date__place { font-size: .56rem; }
+
+/* En-tête des détails sans photo */
+.page-hero .page-hero__sprig { position: absolute; z-index: 1; width: 150px; height: 150px; opacity: .55; }
+.page-hero__sprig--l { left: -30px; bottom: -36px; transform: rotate(0deg); }
+.page-hero__sprig--r { right: -30px; top: -30px; transform: rotate(180deg); }
+.page-hero.has-photo .page-hero__sprig { display: none; }
+.page-hero__theme { margin: 6px 0 0; font-size: .66rem; color: #F3E9DA; letter-spacing: .24em; }
+
+/* Programme */
+.event__precision { margin: 2px 0 4px; color: var(--apricot-deep); font-size: .7rem; }
+.event__time--text { font-style: italic; font-size: 1.5rem; }
+
+/* Le lieu */
+.venue { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.venue__name { margin: -6px 0 0; font-family: var(--font-serif); font-size: 1.9rem; font-weight: 600; letter-spacing: .04em; }
+.venue__addr { margin: -6px 0 8px; font-family: var(--font-serif); font-style: italic; font-size: 1.15rem; color: var(--terra-dark); }
+.venue__map {
+  width: 100%; aspect-ratio: 4 / 3; overflow: hidden; margin-bottom: 8px;
+  border-radius: var(--radius); border: 1px solid var(--line); background: var(--cream); box-shadow: var(--shadow-sm);
+}
+.venue__map iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* Dress code : un peu plus serré pour 4 couleurs */
+.swatches { gap: 12px; }
+.swatch { width: 72px; }
+
+/* Love Story : enveloppe sans photo */
+.story-env__ph {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1;
+  background: radial-gradient(110% 90% at 50% 20%, #FFFFFF 0%, var(--blush) 60%, var(--peach) 100%);
+}
+.story-env__ph .script { font-size: 2.4rem; color: var(--terra); }
+.view--dark .story-env__ph .script { color: var(--terra); }
+
+/* Album photo */
+.upload {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; padding: 30px 22px;
+  text-align: center; background: linear-gradient(180deg, #FFF1E7, var(--blush)); border-radius: 24px;
+}
+.upload p { margin: 0; color: var(--muted); }
+.upload__icon {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--paper); color: var(--terra); box-shadow: var(--shadow-sm);
+}
+.upload__icon .icon { width: 30px; height: 30px; }
+.steps { counter-reset: step; list-style: none; margin: 28px 0 0; padding: 0; }
+.steps li {
+  counter-increment: step; position: relative; margin: 0 0 12px; padding: 14px 16px 14px 58px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px; font-size: .95rem; color: var(--muted);
+}
+.steps li strong { color: var(--ink); font-weight: 500; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--sage-deep); color: #FFFFFF; font-family: var(--font-serif); font-weight: 600;
 }
